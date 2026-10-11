@@ -299,6 +299,24 @@ input.inline-input:focus {
 .alert-error { border-color: rgba(248, 113, 113, 0.4); color: var(--danger); background: rgba(248, 113, 113, 0.07); }
 .alert-ok { border-color: rgba(74, 222, 128, 0.4); color: var(--ok); background: rgba(74, 222, 128, 0.07); }
 
+.btn:disabled { opacity: 0.55; cursor: progress; }
+
+.upload-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.upload-progress[hidden] { display: none; }
+.upload-progress span { flex: none; font-variant-numeric: tabular-nums; }
+.upload-progress progress {
+  flex: 1;
+  height: 8px;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  overflow: hidden;
+}
+.upload-progress progress::-webkit-progress-bar { background: var(--bg-elev-2); }
+.upload-progress progress::-webkit-progress-value { background: var(--accent-strong); }
+.upload-progress progress::-moz-progress-bar { background: var(--accent-strong); }
+
 .badge {
   display: inline-block;
   padding: 2px 9px;

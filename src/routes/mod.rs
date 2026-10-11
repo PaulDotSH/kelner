@@ -19,6 +19,8 @@ use crate::fmt;
 use crate::templates;
 use crate::AppState;
 
+pub use files::{take_stale_partials, Partials};
+
 pub fn router(state: AppState) -> Router {
     let public = Router::new()
         .route("/login", get(auth::login_page).post(auth::login))
@@ -36,6 +38,11 @@ pub fn router(state: AppState) -> Router {
         .route("/logout", post(auth::logout))
         .route("/files", get(files::files_page))
         .route("/upload", post(files::upload))
+        .route("/upload/chunk", post(files::upload_chunk))
+        .route(
+            "/upload/finish",
+            post(files::upload_finish).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
         .route("/files/{id}/delete", post(files::delete_file))
         .layer(DefaultBodyLimit::disable())
         .route_layer(middleware::from_fn_with_state(state.clone(), require_auth));

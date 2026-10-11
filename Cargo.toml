@@ -17,6 +17,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 tokio-util = { version = "0.7", features = ["io"] }
+futures-util = { version = "0.3", default-features = false }   # StreamExt for streaming upload chunks
 hmac = "0.13"
 sha2 = "0.11"
 

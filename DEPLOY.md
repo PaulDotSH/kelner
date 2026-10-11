@@ -146,6 +146,9 @@ subdomain puts kelner in its own origin and removes that exposure.
   size limit or read/write timeouts by default, so large uploads work as-is.
   If you add `timeouts` under the `servers` global option, leave `read_body`
   long enough for your biggest upload.
+- **Uploads through Cloudflare:** Cloudflare rejects request bodies over
+  100 MB (Free/Pro) with a 413. The upload page sends files in 32 MiB chunks,
+  so this only affects uploads with JS disabled.
 - **Data directory:** `DATA_DIR` holds `secret.key`, which signs cookies, and
   the SQLite database. Make it readable only by the `kelner` user
   (`chmod 700`).

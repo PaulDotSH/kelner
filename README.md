@@ -67,7 +67,7 @@ Routes are layered into three groups in `src/routes/mod.rs`:
 1. **`public`** - no session required: `/login`, the share page `/f/{token}`,
    the download route `/f/{token}/dl`, and the compiled-in stylesheet.
 2. **`private`** - mounted under `/` behind `require_auth`: `/files`, `/upload`,
-   file deletion. The upload route **disables `DefaultBodyLimit`** because the
+   `/upload/chunk`, `/upload/finish`, file deletion. The upload route **disables `DefaultBodyLimit`** because the
    size cap is enforced in code during streaming (`src/routes/files.rs`), which
    lets us abort cleanly with a 413 and delete the partial file.
 3. **`admin`** - nested under `/admin` behind `require_admin` (session required
@@ -163,6 +163,23 @@ fields are read with small explicit caps. Only one file is accepted per
 request. The written file is owned by a drop guard (`PendingUpload`) that
 deletes it unless the DB row was inserted, so a hit size limit, client
 disconnect or DB error never leaves an orphaned file.
+
+**Chunked uploads.** CDNs cap request bodies (Cloudflare: 100 MB on the
+Free/Pro plans), so the upload page's JS sends the file in 32 MiB pieces
+instead of one form post:
+
+1. `POST /upload/chunk?total={size}` with an empty body starts an upload and
+   returns its id (or 413 if the file is over the limit).
+2. `POST /upload/chunk?id={id}&offset={n}` appends the raw bytes at `offset`.
+   Each chunk truncates to its offset first, so a failed chunk is retried by
+   sending it again. Chunks are capped at 64 MiB.
+3. `POST /upload/finish` with `id`, `name`, `size`, `exp`, `password` checks
+   the size, renames `uploads/{id}.part` to its final token, and inserts the row.
+
+Uploads in progress are kept in memory and tied to the user who started them
+(at most 4 per user). The sweeper deletes ones idle for an hour, and `.part`
+files left over from a restart are removed at startup. Without JS the form
+still posts to `/upload` in one request.
 
 ### Security
 

@@ -16,6 +16,7 @@ pub struct AppState {
     pub pool: SqlitePool,
     pub data_dir: PathBuf,
     pub cookie_secret: [u8; 32],
+    pub partials: routes::Partials,
 }
 
 /// On a fresh install (zero users), create the default admin account so the
@@ -52,6 +53,13 @@ async fn main() -> anyhow::Result<()> {
 
     let data_dir = PathBuf::from(std::env::var("DATA_DIR").unwrap_or_else(|_| "./data".into()));
     std::fs::create_dir_all(data_dir.join("uploads"))?;
+    // Chunked uploads in progress live only in memory, so any `.part` file
+    // left on disk is from before a restart and can never be finished.
+    for entry in std::fs::read_dir(data_dir.join("uploads"))?.flatten() {
+        if entry.path().extension().is_some_and(|e| e == "part") {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
 
     let pool = db::init_pool(&data_dir.join("kelner.db")).await?;
     let cookie_secret = auth::load_or_create_secret(&data_dir.join("secret.key"))?;
@@ -62,6 +70,7 @@ async fn main() -> anyhow::Result<()> {
         pool,
         data_dir,
         cookie_secret,
+        partials: Default::default(),
     };
 
     spawn_sweeper(state.clone());
@@ -102,6 +111,15 @@ fn spawn_sweeper(state: AppState) {
             if !paths.is_empty() {
                 tracing::info!("sweeper purged {} expired file(s)", paths.len());
                 for p in paths {
+                    let _ = tokio::fs::remove_file(&p).await;
+                }
+            }
+
+            // Chunked uploads the client gave up on.
+            let stale = routes::take_stale_partials(&state.partials);
+            if !stale.is_empty() {
+                tracing::info!("sweeper purged {} abandoned upload(s)", stale.len());
+                for p in stale {
                     let _ = tokio::fs::remove_file(&p).await;
                 }
             }

@@ -1216,6 +1216,7 @@ dependencies = [
  "argon2",
  "axum",
  "chrono",
+ "futures-util",
  "hmac",
  "rand 0.9.5",
  "sailfish",

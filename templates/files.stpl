@@ -2,7 +2,8 @@
   <h3>Upload a file</h3>
   <% if let Some(e) = err { %><div class="alert alert-error"><%= e %></div><% } %>
   <% if let Some(m) = ok { %><div class="alert alert-ok"><%= m %></div><% } %>
-  <form method="post" action="<%= base %>/upload" enctype="multipart/form-data">
+  <div class="alert alert-error" id="upload-error" hidden></div>
+  <form method="post" action="<%= base %>/upload" enctype="multipart/form-data" id="upload-form">
     <div class="field">
       <label>File</label>
       <input type="file" name="file" required>
@@ -22,6 +23,10 @@
       <input type="password" name="password" placeholder="Leave blank for no password">
     </div>
     <p class="small faint" style="margin:0 0 14px;">Max file size: <%= max_size_mb %> MB</p>
+    <div class="upload-progress" id="upload-progress" hidden>
+      <progress max="1" value="0"></progress>
+      <span class="small faint"></span>
+    </div>
     <button class="btn btn-primary" type="submit">Upload</button>
   </form>
 </div>
@@ -68,4 +73,100 @@ function copyLink(url, btn) {
     setTimeout(function () { btn.textContent = "Copy link"; }, 1500);
   });
 }
+
+// Send the file in 32 MiB pieces so no single request exceeds a proxy's body
+// cap (Cloudflare rejects anything over 100 MB). Without JS the form still
+// posts to /upload in one request.
+(function () {
+  var BASE = "<%= base %>";
+  var CHUNK = 32 * 1024 * 1024;
+  var form = document.getElementById("upload-form");
+  var errBox = document.getElementById("upload-error");
+  var progress = document.getElementById("upload-progress");
+  var bar = progress.querySelector("progress");
+  var label = progress.querySelector("span");
+  var button = form.querySelector("button");
+  var busy = false;
+
+  function mb(n) { return (n / 1048576).toFixed(1); }
+
+  // Pull the message out of kelner's error page, or describe the status.
+  async function errorText(res) {
+    if (res.status === 413) return "The file exceeds the maximum allowed size.";
+    try {
+      var doc = new DOMParser().parseFromString(await res.text(), "text/html");
+      var p = doc.querySelector(".card p");
+      if (p && p.textContent.trim()) return p.textContent.trim();
+    } catch (_) {}
+    return "Upload failed (HTTP " + res.status + ").";
+  }
+
+  // POST, retrying network errors and 5xx/429 when `retries` > 0.
+  async function post(url, body, retries) {
+    for (var attempt = 0; ; attempt++) {
+      var res = null;
+      try {
+        res = await fetch(url, { method: "POST", body: body, redirect: "manual", credentials: "same-origin" });
+      } catch (_) {}
+      // require_auth redirects to /login when the session is gone.
+      if (res && res.type === "opaqueredirect") throw new Error("Your session expired. Log in again and retry.");
+      if (res && res.ok) return res;
+      var transient = !res || res.status >= 500 || res.status === 429;
+      if (!transient || attempt >= retries) {
+        throw new Error(res ? await errorText(res) : "Network error. Check your connection and retry.");
+      }
+      await new Promise(function (r) { setTimeout(r, 1000 * Math.pow(2, attempt)); });
+    }
+  }
+
+  async function upload(file) {
+    // Open the upload with an empty request. A refusal (file too large, too
+    // many uploads) then arrives as a response; refused mid-body, the browser
+    // would only see the connection drop.
+    var res = await post(BASE + "/upload/chunk?total=" + file.size, "", 4);
+    var id = (await res.text()).trim();
+    for (var offset = 0; offset < file.size; ) {
+      var url = BASE + "/upload/chunk?id=" + encodeURIComponent(id) + "&offset=" + offset;
+      await post(url, file.slice(offset, offset + CHUNK), 4);
+      offset = Math.min(offset + CHUNK, file.size);
+      bar.value = offset / file.size;
+      label.textContent = mb(offset) + " / " + mb(file.size) + " MB";
+    }
+    var fields = new URLSearchParams();
+    fields.set("id", id);
+    fields.set("name", file.name);
+    fields.set("size", file.size);
+    fields.set("exp", form.elements.exp.value);
+    fields.set("password", form.elements.password.value);
+    label.textContent = "Finishing…";
+    await post(BASE + "/upload/finish", fields, 0);
+  }
+
+  form.addEventListener("submit", function (e) {
+    var file = form.elements.file.files[0];
+    if (!file || !window.fetch) return;
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    errBox.hidden = true;
+    progress.hidden = false;
+    bar.value = 0;
+    label.textContent = "Starting…";
+    upload(file).then(function () {
+      busy = false;
+      location.href = BASE + "/files?ok=file_uploaded";
+    }, function (err) {
+      busy = false;
+      button.disabled = false;
+      progress.hidden = true;
+      errBox.textContent = err.message;
+      errBox.hidden = false;
+    });
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (busy) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
 </script>
