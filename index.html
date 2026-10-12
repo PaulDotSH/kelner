@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foarte.top</title>
+<style>
+/* Kelner — minimal purple/dark design
+also is ai generated since i suck at anything frontend */
+
+:root {
+  --bg: #0e0a14;
+  --bg-elev: #17111f;
+  --bg-elev-2: #201727;
+  --border: #2c2140;
+  --text: #e7e2f0;
+  --text-dim: #9b8fb3;
+  --text-faint: #6f6488;
+  --accent: #a78bfa;
+  --accent-strong: #8b5cf6;
+  --accent-dim: #6d28d9;
+  --accent-ink: #120a24;
+  --danger: #f87171;
+  --danger-ink: #1c0606;
+  --ok: #4ade80;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: "Cascadia Code", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.brand .dot { color: var(--accent); }
+
+.topnav { display: flex; align-items: center; gap: 16px; }
+.topnav .user { color: var(--text-dim); font-size: 13px; }
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.card h2, .card h3 { margin: 0 0 14px; font-weight: 600; }
+.card h2 { font-size: 20px; }
+.card h3 { font-size: 16px; }
+
+.section-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 0 0 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent-dim); text-decoration: none; }
+
+.btn-primary {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+
+.btn-ghost { background: transparent; }
+.btn-ghost:hover { background: var(--bg-elev-2); }
+
+.btn-sm { padding: 6px 10px; font-size: 13px; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.table tr:last-child td { border-bottom: none; }
+.table .name { font-weight: 500; }
+.table .dim { color: var(--text-dim); font-size: 13px; }
+.table .actions { text-align: right; white-space: nowrap; }
+.table .actions .btn { margin-left: 8px; }
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.pill.accent { color: var(--accent); border-color: var(--accent-dim); }
+.pill.ok { color: var(--ok); border-color: rgba(74, 222, 128, 0.4); }
+.pill.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+
+.mono { font-family: var(--mono); font-size: 13px; }
+.muted { color: var(--text-dim); }
+.faint { color: var(--text-faint); }
+.small { font-size: 13px; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* homepage extras */
+.hero {
+  text-align: center;
+  padding: 48px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--bg-elev) 0%, var(--bg) 100%);
+  margin-bottom: 20px;
+}
+.hero .handle { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 14px; }
+.hero h1 { font-size: 40px; font-weight: 700; letter-spacing: 0.01em; margin: 0 0 8px; }
+.hero h1 .dot { color: var(--accent); }
+.hero .tagline { color: var(--text-dim); font-size: 15px; max-width: 520px; margin: 0 auto 24px; }
+.hero .status { color: var(--text-faint); font-size: 13px; margin-top: 24px; }
+
+.projects { margin-bottom: 20px; }
+.projects .table .name a { font-weight: 500; }
+
+.jokes { margin: 0; padding: 0 0 0 20px; }
+.jokes li { margin-bottom: 8px; color: var(--text-dim); font-size: 14px; }
+.jokes li:last-child { margin-bottom: 0; }
+
+footer {
+  text-align: center;
+  padding-top: 16px;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+footer a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <div class="brand"><a href="/">foarte<span class="dot">.top</span></a></div>
+    <nav class="topnav">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <div class="handle">~$ ssh paul@foarte.top</div>
+    <h1>foarte<span class="dot">.top</span></h1>
+    <div class="tagline">
+      Personal corner of the internet. Self-hosted stuff, half-broken side projects,
+      and Rust code that compiles more often than not.
+    </div>
+    <a class="btn btn-primary" href="https://github.com/PaulDotSH" rel="noopener">Browse my GitHub</a>
+    <div class="status">
+      <span class="pill ok">domain up</span>&nbsp;
+      <span class="pill">still under construction</span>
+    </div>
+  </div>
+
+  <div class="card projects">
+    <div class="section-title">Projects</div>
+    <table class="table">
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/kelner" rel="noopener">kelner</a></td>
+        <td class="dim">Self-hosted file sharing with expiring links &amp; password protection.</td>
+        <td><span class="pill accent">Rust</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/kelner" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/sailfish-minify" rel="noopener">sailfish-minify</a></td>
+        <td class="dim">Hacky but simple minification support for sailfish templates.</td>
+        <td><span class="pill accent">Rust</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/sailfish-minify" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/async-rust-rat" rel="noopener">async-rust-rat</a></td>
+        <td class="dim">WIP modern Rust remote administration tool for Windows.</td>
+        <td><span class="pill accent">Rust</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/async-rust-rat" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/Memory-Downloader" rel="noopener">Memory-Downloader</a></td>
+        <td class="dim">Downloads files straight to memory, then executes them.</td>
+        <td><span class="pill">C#</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/Memory-Downloader" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/wannatry-ransomware" rel="noopener">wannatry-ransomware</a></td>
+        <td class="dim">Educational ransomware — try before you wannacry.</td>
+        <td><span class="pill accent">Rust</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/wannatry-ransomware" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/skillcappedRippr" rel="noopener">skillcappedRippr</a></td>
+        <td class="dim">Rips skillcapped content. Purely for research, I swear.</td>
+        <td><span class="pill">Go</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/skillcappedRippr" rel="noopener">View →</a></td>
+      </tr>
+      <tr>
+        <td class="name"><a href="https://github.com/PaulDotSH/expensefast-bypass" rel="noopener">expensefast-bypass</a></td>
+        <td class="dim">Bypasses the watermark on the generator.</td>
+        <td><span class="pill">JS</span></td>
+        <td class="actions"><a class="btn btn-ghost btn-sm" href="https://github.com/PaulDotSH/expensefast-bypass" rel="noopener">View →</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Random notes</div>
+    <ul class="jokes">
+      <li>My server room is a dusty laptop under the desk. The uptime is still better than my sleep schedule.</li>
+      <li>Why do self-hosters die in silence? Nobody wants to hear about their reverse proxy.</li>
+      <li>My backup strategy is hoping the SSD is lying when it says "critical error".</li>
+      <li>This site is up because of a domain and a dream, and a whole lot of questionable YAML.</li>
+      <li>There are only two hard problems in self-hosting: cache invalidation, naming services, and off-by-one errors in nginx configs.</li>
+      <li>I tried to containerize everything. The printer still only works on Tuesdays.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>Made with caffeine and questionable security research.<br>
+    <a href="https://github.com/PaulDotSH" rel="noopener">github.com/PaulDotSH</a> · <span class="mono">@pauldotsh:matrix.org</span></p>
+  </footer>
+
+</div>
+</body>
+</html>

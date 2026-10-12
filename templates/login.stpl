@@ -1,15 +1,18 @@
-<div class="card" style="max-width:380px; margin:48px auto 0;">
-  <h2>Sign in</h2>
+<div class="hero">
+  <h1>Sign <span class="tag">in</span></h1>
+  <p class="sub">Drop a file, share the link, watch it expire.</p>
+</div>
+<div class="card pop narrow">
   <% if let Some(e) = error { %><div class="alert alert-error"><%= e %></div><% } %>
   <form method="post" action="<%= base %>/login">
     <div class="field">
-      <label>Username</label>
-      <input type="text" name="username" placeholder="username" required autofocus>
+      <label for="username">Username</label>
+      <input id="username" type="text" name="username" placeholder="username" autocomplete="username" required autofocus>
     </div>
     <div class="field">
-      <label>Password</label>
-      <input type="password" name="password" placeholder="••••••••" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
     </div>
-    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    <button class="btn btn-primary btn-block" type="submit">Sign in →</button>
   </form>
 </div>

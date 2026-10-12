@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
 <title><%= title %> · kelner</title>
+<link rel="preload" href="<%= base %>/static/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<%= base %>/static/style.css">
 </head>
 <body>
 <div class="container">
-<% if let Some(u) = user { %>
-  <div class="topbar">
-    <div class="brand"><a href="<%= base %>/">kelner<span class="dot">.</span></a></div>
+  <header class="topbar">
+    <a class="wordmark" href="<%= base %>/">Kelner</a>
+    <% if let Some(u) = user { %>
+    <% let files_cls = if title == "My files" { "btn active" } else { "btn" }; %>
+    <% let admin_cls = if title == "Admin" { "btn active" } else { "btn" }; %>
     <nav class="topnav">
-      <span class="user">Signed in as <strong><%= u.name %></strong></span>
-      <a class="btn btn-ghost btn-sm" href="<%= base %>/files">My files</a>
+      <span class="user">@<b><%= u.name %></b></span>
+      <a class="<%= files_cls %>" href="<%= base %>/files">My files</a>
       <% if u.role == "admin" { %>
-      <a class="btn btn-ghost btn-sm" href="<%= base %>/admin">Admin</a>
+      <a class="<%= admin_cls %>" href="<%= base %>/admin">Admin</a>
       <% } %>
-      <form method="post" action="<%= base %>/logout" style="margin:0;">
-        <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+      <form method="post" action="<%= base %>/logout">
+        <button class="btn" type="submit">Sign out</button>
       </form>
     </nav>
-  </div>
-<% } %>
+    <% } %>
+  </header>
 <%- content %>
 </div>
 </body>

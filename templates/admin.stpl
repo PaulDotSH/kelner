@@ -1,23 +1,30 @@
+<div class="hero">
+  <h1>Admin <span class="tag">panel</span></h1>
+  <p class="sub">Users, limits and every file on this server.</p>
+</div>
+
+<% if let Some(e) = err { %><div class="alert alert-error"><%= e %></div><% } %>
+<% if let Some(m) = ok { %><div class="alert alert-ok"><%= m %></div><% } %>
+
 <div class="card">
   <div class="section-title">Settings</div>
-  <% if let Some(e) = err { %><div class="alert alert-error"><%= e %></div><% } %>
-  <% if let Some(m) = ok { %><div class="alert alert-ok"><%= m %></div><% } %>
-  <form method="post" action="<%= base %>/admin/settings" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
-    <div class="field" style="flex:1; min-width:220px; margin:0;">
-      <label>Max file size (MB)</label>
-      <input type="number" name="max_file_size_mb" value="<%= max_size_mb %>" min="1" required>
+  <form class="inline-form" method="post" action="<%= base %>/admin/settings">
+    <div class="field">
+      <label for="max-size">Max file size (MB)</label>
+      <input id="max-size" type="number" name="max_file_size_mb" value="<%= max_size_mb %>" min="1" required>
     </div>
     <button class="btn btn-primary" type="submit">Save</button>
   </form>
 </div>
 
 <div class="card">
-  <div class="section-title">Users</div>
+  <div class="section-title">Users <span class="count"><%= users.len() %></span></div>
   <% if users.is_empty() { %>
     <div class="empty">No users.</div>
   <% } else { %>
+  <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>Username</th><th>Role</th><th>Files</th><th class="actions">Actions</th></tr></thead>
+    <thead><tr><th>Username</th><th>Role</th><th>Files</th><th class="actions"></th></tr></thead>
     <tbody>
       <% for u in users { %>
       <tr>
@@ -26,11 +33,11 @@
         <td class="dim"><%= u.file_count %></td>
         <td class="actions">
           <form method="post" action="<%= base %>/admin/users/<%= u.id %>/password" style="display:inline-flex; gap:6px; align-items:center;">
-            <input class="inline-input" type="password" name="password" placeholder="New password" required minlength="6" style="width:140px; padding:6px 10px;">
-            <button class="btn btn-sm btn-ghost" type="submit">Reset</button>
+            <input class="inline-input" type="password" name="password" placeholder="New password" required minlength="6" autocomplete="new-password" style="width:150px; height:32px; font-size:13px;">
+            <button class="btn btn-sm" type="submit">Reset</button>
           </form>
           <% if !u.is_self { %>
-          <form method="post" action="<%= base %>/admin/users/<%= u.id %>/delete" style="display:inline;">
+          <form method="post" action="<%= base %>/admin/users/<%= u.id %>/delete">
             <button class="btn btn-sm btn-danger" type="submit">Delete</button>
           </form>
           <% } %>
@@ -39,45 +46,45 @@
       <% } %>
     </tbody>
   </table>
+  </div>
   <% } %>
   <hr class="divider">
-  <div class="section-title">Create user</div>
-  <form method="post" action="<%= base %>/admin/users" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
-    <div class="field" style="flex:1; min-width:160px; margin:0;">
-      <label>Username</label>
-      <input class="inline-input" type="text" name="username" placeholder="username" required>
+  <span class="label">Create user</span>
+  <form class="inline-form" method="post" action="<%= base %>/admin/users">
+    <div class="field">
+      <input class="inline-input" type="text" name="username" placeholder="username" aria-label="Username" required>
     </div>
-    <div class="field" style="flex:1; min-width:160px; margin:0;">
-      <label>Password</label>
-      <input class="inline-input" type="password" name="password" placeholder="password" required minlength="6">
+    <div class="field">
+      <input class="inline-input" type="password" name="password" placeholder="password" aria-label="Password" required minlength="6" autocomplete="new-password">
     </div>
     <button class="btn btn-primary" type="submit">Create</button>
   </form>
 </div>
 
 <div class="card">
-  <div class="section-title">All files</div>
+  <div class="section-title">All files <span class="count"><%= files.len() %></span></div>
   <% if files.is_empty() { %>
     <div class="empty">No files.</div>
   <% } else { %>
+  <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>Name</th><th>Owner</th><th>Size</th><th>Expires</th><th class="actions">Actions</th></tr></thead>
+    <thead><tr><th>Name</th><th>Owner</th><th>Size</th><th>Expires</th><th class="actions"></th></tr></thead>
     <tbody>
       <% for f in files { %>
       <tr>
         <td class="name"><%= f.name %></td>
-        <td class="dim"><%= f.owner %></td>
+        <td class="dim">@<%= f.owner %></td>
         <td class="dim"><%= f.size %></td>
         <td>
           <% if f.expired { %>
             <span class="pill danger">expired</span>
           <% } else { %>
-            <span class="<%= f.expiry_class %>"><span class="window"><%= f.window %></span><span class="remaining">· <%= f.remaining %></span></span>
+            <span class="<%= f.expiry_class %>"><span class="window"><%= f.window %></span><span class="remaining"><%= f.remaining %></span></span>
           <% } %>
         </td>
         <td class="actions">
-          <button class="btn btn-sm btn-ghost" type="button" onclick="copyLink('<%= f.url %>', this)">Copy link</button>
-          <form method="post" action="<%= base %>/admin/files/<%= f.id %>/delete" style="display:inline;">
+          <button class="btn btn-sm" type="button" onclick="copyLink('<%= f.url %>', this)">Copy link</button>
+          <form method="post" action="<%= base %>/admin/files/<%= f.id %>/delete">
             <button class="btn btn-sm btn-danger" type="submit">Delete</button>
           </form>
         </td>
@@ -85,6 +92,7 @@
       <% } %>
     </tbody>
   </table>
+  </div>
   <% } %>
 </div>
 

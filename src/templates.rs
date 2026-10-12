@@ -98,7 +98,6 @@ pub struct FileShareView {
     pub window: String,
     pub remaining: String,
     pub expires_line: String,
-    pub icon: &'static str,
     pub is_preview: bool,
     pub preview_kind: &'static str,
     pub show_preview: bool,
@@ -121,11 +120,6 @@ impl FileShareView {
             .as_deref()
             .map(|e| fmt::window_label(&row.created_at, e))
             .unwrap_or_else(|| "30d".into());
-        let icon = match fmt::preview_kind(&row.orig_name) {
-            "pdf" => "📄",
-            "img" => "🖼️",
-            _ => "📄",
-        };
         Self {
             token: row.token.clone(),
             name: row.orig_name.clone(),
@@ -137,7 +131,6 @@ impl FileShareView {
                 .as_deref()
                 .map(fmt::expires_line)
                 .unwrap_or_else(|| "Never expires".into()),
-            icon,
             is_preview,
             preview_kind: fmt::preview_kind(&row.orig_name),
             show_preview: is_preview && (!password_protected || granted),
@@ -219,7 +212,7 @@ pub struct AdminPage<'a> {
 #[derive(TemplateSimple)]
 #[template(path = "msg.stpl")]
 pub struct MsgPage<'a> {
-    pub icon: &'a str,
+    pub code: &'a str,
     pub title: &'a str,
     pub message: &'a str,
     pub base: &'a str,
@@ -235,9 +228,9 @@ pub fn render_page(title: &str, user: Option<&UserNav>, content: String) -> Resu
     Ok(layout.render_once().map_err(|e| anyhow::anyhow!("template error: {e}"))?)
 }
 
-pub fn render_msg_page(icon: &str, title: &str, message: &str) -> Result<String, anyhow::Error> {
+pub fn render_msg_page(code: &str, title: &str, message: &str) -> Result<String, anyhow::Error> {
     let msg = MsgPage {
-        icon,
+        code,
         title,
         message,
         base: fmt::base_path(),

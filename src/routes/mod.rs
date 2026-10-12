@@ -3,7 +3,7 @@ mod auth;
 mod files;
 mod share;
 
-use axum::extract::DefaultBodyLimit;
+use axum::extract::{DefaultBodyLimit, Path};
 use axum::http::header::{
     HeaderValue, CONTENT_SECURITY_POLICY, CONTENT_TYPE, REFERRER_POLICY, X_CONTENT_TYPE_OPTIONS,
     X_FRAME_OPTIONS,
@@ -27,6 +27,7 @@ pub fn router(state: AppState) -> Router {
         .route("/f/{token}", get(share::share_page).post(share::share_password))
         .route("/f/{token}/dl", get(share::share_download))
         .route("/static/style.css", get(static_css))
+        .route("/static/fonts/{name}", get(static_font))
         // Public forms are a username + password at most. Keeping bodies tiny
         // bounds the memory held by requests queued for an Argon2 permit.
         .layer(DefaultBodyLimit::max(16 * 1024));
@@ -84,6 +85,26 @@ async fn static_css() -> impl IntoResponse {
     )
 }
 
+async fn static_font(Path(name): Path<String>) -> Response {
+    // Compiled in like the CSS. A font never changes under the same name, so
+    // browsers can keep it for a year.
+    let bytes: &'static [u8] = match name.as_str() {
+        "anton-latin.woff2" => include_bytes!("../../static/fonts/anton-latin.woff2"),
+        "inter-latin.woff2" => include_bytes!("../../static/fonts/inter-latin.woff2"),
+        "inter-latin-ext.woff2" => include_bytes!("../../static/fonts/inter-latin-ext.woff2"),
+        "jetbrains-mono-latin.woff2" => include_bytes!("../../static/fonts/jetbrains-mono-latin.woff2"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    (
+        [
+            (CONTENT_TYPE, "font/woff2"),
+            (axum::http::header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+        ],
+        bytes,
+    )
+        .into_response()
+}
+
 // Wrap a rendered HTML page in a text/html response.
 #[inline]
 pub fn html_response(html: String) -> Response {
@@ -126,22 +147,19 @@ pub enum AppError {
     Internal(anyhow::Error),
 }
 
-// Crazy use of emojis
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        let (status, icon, title, message) = match &self {
-            AppError::NotFound(m) => (StatusCode::NOT_FOUND, "🕳️", "Not found", m.as_str()),
+        let (status, title, message) = match &self {
+            AppError::NotFound(m) => (StatusCode::NOT_FOUND, "Not found", m.as_str()),
             AppError::Gone => (
                 StatusCode::GONE,
-                "⏳",
                 "Link expired",
                 "This link has expired and is gone.",
             ),
-            AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, "⚠️", "Bad request", m.as_str()),
-            AppError::Forbidden(m) => (StatusCode::FORBIDDEN, "🔒", "Forbidden", m.as_str()),
+            AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, "Bad request", m.as_str()),
+            AppError::Forbidden(m) => (StatusCode::FORBIDDEN, "Forbidden", m.as_str()),
             AppError::TooLarge => (
                 StatusCode::PAYLOAD_TOO_LARGE,
-                "🛑",
                 "Too large",
                 "The upload exceeds the maximum allowed size.",
             ),
@@ -149,13 +167,12 @@ impl IntoResponse for AppError {
                 tracing::error!("internal error: {e:#}");
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    "💥",
                     "Server error",
                     "Something went wrong. Please try again.",
                 )
             }
         };
-        let body = templates::render_msg_page(icon, title, message).unwrap_or_else(|_| title.to_string());
+        let body = templates::render_msg_page(status.as_str(), title, message).unwrap_or_else(|_| title.to_string());
         html_response(body).with_status(status)
     }
 }
