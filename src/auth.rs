@@ -1,7 +1,6 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
-use argon2::password_hash::SaltString;
 use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use axum::extract::{Request, State};
 use axum::http::header::{HeaderMap, SET_COOKIE};
@@ -10,7 +9,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Redirect, Response};
 use hmac::{Hmac, KeyInit, Mac};
 use rand::distr::{Alphanumeric, Distribution};
-use rand::Rng;
+use rand::RngExt;
 use sha2::Sha256;
 use tokio::sync::Semaphore;
 
@@ -71,16 +70,14 @@ pub fn gen_token(len: usize) -> String {
 pub fn hash_password(password: &str) -> Result<String, anyhow::Error> {
     let mut salt_bytes = [0u8; 16];
     rand::rng().fill(&mut salt_bytes);
-    let salt = SaltString::encode_b64(&salt_bytes)
-        .map_err(|e| anyhow::anyhow!("failed to encode argon2 salt: {e}"))?;
     let hash = Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password_with_salt(password.as_bytes(), &salt_bytes)
         .map_err(|e| anyhow::anyhow!("argon2 hashing failed: {e}"))?;
     Ok(hash.to_string())
 }
 
 pub fn verify_password(password: &str, hash: &str) -> bool {
-    use argon2::password_hash::PasswordHash;
+    use argon2::password_hash::phc::PasswordHash;
     let Ok(parsed) = PasswordHash::new(hash) else {
         return false;
     };
